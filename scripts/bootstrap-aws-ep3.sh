@@ -40,8 +40,9 @@ for repo in "${REPOS[@]}"; do
 done
 
 VPC_ID="$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text --region "$AWS_REGION")"
+SUPPORTED_AZS=("us-east-1a" "us-east-1b" "us-east-1c" "us-east-1d" "us-east-1f")
 mapfile -t SUBNETS < <(aws ec2 describe-subnets \
-  --filters "Name=vpc-id,Values=$VPC_ID" "Name=map-public-ip-on-launch,Values=true" \
+  --filters "Name=vpc-id,Values=$VPC_ID" "Name=map-public-ip-on-launch,Values=true" "Name=availability-zone,Values=$(IFS=,; echo "${SUPPORTED_AZS[*]}")" \
   --query 'Subnets[].SubnetId' --output text --region "$AWS_REGION" | tr '\t' '\n')
 
 if [[ "${#SUBNETS[@]}" -lt 2 ]]; then
